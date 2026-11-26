@@ -1,0 +1,21 @@
+{
+  "updated": "2026-11-26",
+  "note": "Startovní zásobník. Později ho bude denně přepisovat agent s aktuálními tématy.",
+  "items": [
+    { "title": "Jak funguje auto", "summary": "Motor, převodovka, brzdy, řízení – co se děje mezi plynem a koly.", "source": "startovní návrh" },
+    { "title": "Jak fungují velké jazykové modely", "summary": "Tokeny, transformer, trénink, proč halucinují – bez matematiky navíc.", "source": "startovní návrh" },
+    { "title": "Jak funguje elektrická síť", "summary": "Od elektrárny po zásuvku, frekvence 50 Hz, proč hrozí blackout.", "source": "startovní návrh" },
+    { "title": "Jak fungují čipy a polovodiče", "summary": "Tranzistor, litografie, proč je výroba čipů geopolitické téma.", "source": "startovní návrh" },
+    { "title": "Úrokové sazby a inflace", "summary": "Co dělá centrální banka, proč sazby hýbou hypotékami i akciemi.", "source": "startovní návrh" },
+    { "title": "Jak funguje internet", "summary": "IP, DNS, HTTP, co se stane, když napíšeš adresu do prohlížeče.", "source": "startovní návrh" },
+    { "title": "Baterie a elektromobilita", "summary": "Lithium-ion, degradace, nabíjení, proč se řeší sodíkové baterie.", "source": "startovní návrh" },
+    { "title": "Jak funguje imunitní systém", "summary": "Vrozená a získaná imunita, protilátky, jak fungují vakcíny.", "source": "startovní návrh" },
+    { "title": "Základy investování", "summary": "Akcie, ETF, dluhopisy, riziko, diverzifikace, složené úročení.", "source": "startovní návrh" },
+    { "title": "Jak funguje letadlo", "summary": "Vztlak, motory, proč letadla létají tak vysoko a co dělá autopilot.", "source": "startovní návrh" },
+    { "title": "Jaderná energie a malé reaktory (SMR)", "summary": "Štěpení, bezpečnost, odpad a proč se o SMR teď tolik mluví.", "source": "startovní návrh" },
+    { "title": "Jak fungují rakety a návrat na Měsíc", "summary": "Tah, stupně, orbitální mechanika, znovupoužitelné rakety.", "source": "startovní návrh" },
+    { "title": "Kryptografie v praxi", "summary": "Šifrování, hesla, HTTPS, passkeys – co tě reálně chrání.", "source": "startovní návrh" },
+    { "title": "Jak funguje spánek", "summary": "Fáze spánku, cirkadiánní rytmus, co spánku pomáhá a škodí.", "source": "startovní návrh" },
+    { "title": "Geopolitika obchodu a cel", "summary": "Proč státy zavádějí cla, dodavatelské řetězce, kdo platí účet.", "source": "startovní návrh" }
+  ]
+}

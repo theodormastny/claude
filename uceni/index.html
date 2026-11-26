@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Učení">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Učení</title>
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e4e2dc;
+  --accent: #2f6f4f; --accent-soft: #e3efe8; --accent-text: #ffffff;
+  --warn: #b3261e; --track: #ebe9e3;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16171b; --card: #212228; --text: #f2f2f4; --muted: #9a9aa3; --line: #2f3038;
+    --accent: #5fbf8c; --accent-soft: #23362c; --accent-text: #0f1a14;
+    --warn: #ff6b60; --track: #2c2d34;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px);
+  max-width: 640px; margin: 0 auto;
+}
+h1 { font-size: 30px; margin: 12px 0 4px; letter-spacing: -0.5px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
+.sub { color: var(--muted); margin: 0 0 8px; font-size: 15px; }
+button, .btn {
+  font: inherit; border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer;
+  background: var(--accent); color: var(--accent-text); font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+button.ghost { background: var(--accent-soft); color: var(--accent); }
+button.plain { background: transparent; color: var(--accent); padding: 8px; }
+button.danger { background: transparent; color: var(--warn); }
+button:active { opacity: .7; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); }
+.topic { display: block; color: inherit; text-decoration: none; }
+.topic + .topic { margin-top: 8px; }
+.topic .title { font-weight: 600; font-size: 17px; }
+.topic .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.bar { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.pct { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.sugg { display: flex; flex-direction: column; gap: 8px; }
+.sugg .card { display: flex; gap: 12px; align-items: flex-start; }
+.sugg .card .body { flex: 1; min-width: 0; }
+.sugg .t { font-weight: 600; }
+.sugg .s { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.sugg .src { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.sugg .src a { color: var(--muted); }
+.dice { font-size: 22px; padding: 6px 12px; background: var(--accent-soft); color: var(--accent); }
+input, textarea, select {
+  font: inherit; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text);
+}
+textarea { min-height: 160px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+label { font-size: 14px; color: var(--muted); display: block; margin: 12px 0 6px; }
+.items { list-style: none; padding: 0; margin: 0; }
+.items li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.items li:last-child { border-bottom: 0; }
+.check {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line);
+  background: transparent; padding: 0; margin-top: -1px;
+}
+.check.on { background: var(--accent); border-color: var(--accent); }
+.check.on::after { content: "✓"; color: var(--accent-text); font-size: 15px; font-weight: 800; }
+.items .txt { flex: 1; }
+.items li.done .txt { color: var(--muted); text-decoration: line-through; }
+.items .x { padding: 0 6px; background: transparent; color: var(--muted); font-weight: 400; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.big-actions { display: grid; gap: 8px; margin-top: 16px; }
+.big-actions button { padding: 15px; font-size: 17px; }
+.note { background: var(--accent-soft); color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+.empty { color: var(--muted); text-align: center; padding: 20px 8px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%);
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 14px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center;
+}
+.toast.show { opacity: 1; }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.modal { background: var(--bg); width: 100%; max-width: 640px; border-radius: 20px 20px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 20px); max-height: 90vh; overflow: auto; }
+.modal h3 { margin: 0 0 8px; }
+pre.copybox { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13px; max-height: 260px; overflow: auto; }
+.seg { display: flex; background: var(--track); border-radius: 12px; padding: 3px; }
+.seg button { flex: 1; background: transparent; color: var(--text); font-weight: 500; padding: 9px 6px; font-size: 14px; }
+.seg button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+small.hint { color: var(--muted); display: block; margin-top: 6px; font-size: 13px; }
+details summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------- Úložiště ---------- */
+const KEY = "uceni.v1";
+const DEFAULT_STATE = {
+  topics: [],
+  settings: { openMode: "link", shortcutName: "Učení" },
+  customPool: [],     // návrhy přidané ručně
+  dismissed: [],      // tituly návrhů, které nechci
+  shown: [],          // aktuálně zobrazené 3 návrhy
+};
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.topics)) return { ...DEFAULT_STATE, ...s, settings: { ...DEFAULT_STATE.settings, ...s.settings } };
+  } catch (e) {}
+  return structuredClone(DEFAULT_STATE);
+}
+let state = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("Nepodařilo se uložit"); } }
+
+let remotePool = [];
+fetch("suggestions.json", { cache: "no-cache" })
+  .then(r => r.ok ? r.json() : [])
+  .then(j => { remotePool = Array.isArray(j) ? j : (j.items || []); if (!state.shown.length) rollDice(false); render(); })
+  .catch(() => {});
+
+/* ---------- Pomocné ---------- */
+const $ = (sel, el = document) => el.querySelector(sel);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const pct = t => t.items.length ? Math.round(100 * t.items.filter(i => i.done).length / t.items.length) : 0;
+function ago(ts) {
+  const d = Math.floor((Date.now() - ts) / 86400000);
+  return d <= 0 ? "dnes" : d === 1 ? "včera" : `před ${d} dny`;
+}
+let toastTimer;
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* Kopírování – synchronně (zachová "user gesture" pro následné otevření odkazu) */
+function copyText(text) {
+  let ok = false;
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy"); ta.remove();
+  } catch (e) {}
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); ok = true; }
+  return ok;
+}
+function openUrl(url) {
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Formát checkpointu ---------- */
+const FORMAT_HELP =
+`CHECKPOINT
+téma: <název tématu>
+[x] položka, kterou už opravdu chápu
+[ ] položka, kterou ještě musíme probrat
+poznámka: <kde jsme skončili / co příště>`;
+
+function checkpointText(t) {
+  return ["CHECKPOINT", `téma: ${t.title}`, ...t.items.map(i => `[${i.done ? "x" : " "}] ${i.text}`),
+    ...(t.note ? [`poznámka: ${t.note}`] : [])].join("\n");
+}
+
+function parseCheckpoint(raw) {
+  const lines = String(raw || "").replace(/\r/g, "").split("\n");
+  let title = null, note = null; const items = [];
+  for (let line of lines) {
+    line = line.replace(/^\s*>?\s*/, "");
+    let m;
+    if ((m = line.match(/^\*{0,2}t[eé]ma\*{0,2}\s*:\s*(.+)$/i))) { title = m[1].trim(); continue; }
+    if ((m = line.match(/^\*{0,2}pozn[aá]mka\*{0,2}\s*:\s*(.+)$/i))) { note = m[1].trim(); continue; }
+    if ((m = line.match(/^(?:[-*•]|\d+[.)])?\s*\[\s*([xX✓✔ ]?)\s*\]\s*(.+)$/))) {
+      items.push({ done: /[xX✓✔]/.test(m[1]), text: m[2].trim() });
+      continue;
+    }
+    if ((m = line.match(/^(?:[-*•]\s*)?([✅☑✔]|⬜|☐|🔲)\s*(.+)$/))) {
+      items.push({ done: !/⬜|☐|🔲/.test(m[1]), text: m[2].trim() });
+    }
+  }
+  return items.length ? { title, note, items } : null;
+}
+
+function applyCheckpoint(topic, cp) {
+  const byText = new Map(topic.items.map(i => [norm(i.text), i]));
+  topic.items = cp.items.map(ci => ({ id: byText.get(norm(ci.text))?.id || uid(), text: ci.text, done: ci.done }));
+  if (cp.note) topic.note = cp.note;
+  topic.updated = Date.now();
+}
+
+/* ---------- Prompty pro ChatGPT ---------- */
+function startPrompt(title, goal) {
+  return `Chci se naučit nové téma: „${title}“.${goal ? `\nMůj cíl / kontext: ${goal}` : ""}
+
+Postup:
+1) Navrhni checklist 6–12 konkrétních věcí (pojmy, principy, dovednosti), které mám zvládnout – od základů k pokročilejším. Vypiš ho rovnou jako checkpoint (formát níže, vše [ ]).
+2) Zeptej se mě, co z toho už znám, a jestli chci checklist upravit.
+3) Pak začni první neodškrtnutou položkou: vysvětluj postupně, s příklady a analogiemi, a ověřuj porozumění krátkou otázkou.
+
+Pravidla:
+- Položku označ [x] až ve chvíli, kdy jsem ji opravdu pochopil (ověř si to otázkou).
+- Checklist se může měnit – když narazíme na něco důležitého, navrhni novou položku.
+- Kdykoli napíšu „checkpoint“, vypiš aktuální stav PŘESNĚ v tomto formátu v bloku kódu:
+
+\`\`\`
+${FORMAT_HELP.replace("<název tématu>", title)}
+\`\`\``;
+}
+
+function continuePrompt(t) {
+  const next = t.items.find(i => !i.done);
+  return `Pokračujeme v tématu „${t.title}“. Aktuální stav (mohl jsem ho mezitím upravit, ber tenhle jako platný):
+
+\`\`\`
+${checkpointText(t)}
+\`\`\`
+
+${next ? `Navaž položkou: „${next.text}“ (pokud nenavrhneš lepší pořadí).` : "Všechno je odškrtnuté – udělej mi krátký souhrnný test a navrhni, kam téma rozšířit."}
+Až napíšu „checkpoint“, vypiš stav ve stejném formátu v bloku kódu.`;
+}
+
+/* Otevření ChatGPT podle nastavení */
+function sendToChatGPT(prompt, chatUrl) {
+  const mode = state.settings.openMode;
+  copyText(prompt);
+  if (chatUrl) { openUrl(chatUrl); toast("Prompt zkopírován – v ChatGPT ho vlož"); return; }
+  if (mode === "link") openUrl("https://chatgpt.com/?q=" + encodeURIComponent(prompt));
+  else if (mode === "shortcut") openUrl(`shortcuts://run-shortcut?name=${encodeURIComponent(state.settings.shortcutName)}&input=text&text=${encodeURIComponent(prompt)}`);
+  else { toast("Prompt zkopírován"); return; }
+  toast("Prompt je i ve schránce");
+}
+
+/* ---------- Návrhy témat + kostka ---------- */
+function pool() {
+  const taken = new Set([...state.topics.map(t => norm(t.title)), ...state.dismissed.map(norm)]);
+  const seen = new Set(); const out = [];
+  for (const s of [...state.customPool, ...remotePool]) {
+    const k = norm(s.title);
+    if (!k || taken.has(k) || seen.has(k)) continue;
+    seen.add(k); out.push(s);
+  }
+  return out;
+}
+function rollDice(animate = true) {
+  const p = pool();
+  const prev = new Set(state.shown.map(s => norm(s.title)));
+  let fresh = p.filter(s => !prev.has(norm(s.title)));
+  if (fresh.length < 3) fresh = p;                // když už není dost nových, ber ze všech
+  const pick = [...fresh].sort(() => Math.random() - 0.5).slice(0, 3);
+  state.shown = pick; save();
+  if (animate) { const d = $("#dice"); if (d) { d.animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], 400); } }
+}
+
+/* ---------- Akce ---------- */
+function createTopic(title, goal) {
+  const t = { id: uid(), title: title.trim(), goal: (goal || "").trim(), items: [], note: "", chatUrl: "", created: Date.now(), updated: Date.now(), archived: false };
+  state.topics.unshift(t); save();
+  return t;
+}
+function startTopic(title, goal) {
+  const existing = state.topics.find(t => norm(t.title) === norm(title));
+  const t = existing || createTopic(title, goal);
+  state.shown = state.shown.filter(s => norm(s.title) !== norm(title));
+  const rest = pool().filter(p => !state.shown.some(x => norm(x.title) === norm(p.title)));
+  while (state.shown.length < 3 && rest.length) state.shown.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+  save();
+  sendToChatGPT(startPrompt(t.title, goal || t.goal), "");
+  location.hash = "#/t/" + t.id;
+}
+
+async function pasteCheckpoint(topic) {
+  let text = "";
+  try { if (navigator.clipboard?.readText) text = await navigator.clipboard.readText(); } catch (e) {}
+  const cp = parseCheckpoint(text);
+  if (cp) return handleCheckpoint(cp, topic);
+  pasteModal(topic, text);
+}
+
+function handleCheckpoint(cp, topic) {
+  if (!topic && cp.title) topic = state.topics.find(t => norm(t.title) === norm(cp.title));
+  if (!topic) {
+    const title = cp.title || prompt("Ke kterému tématu checkpoint patří? (nové téma)") || "";
+    if (!title.trim()) return;
+    topic = createTopic(title, "");
+  }
+  const before = pct(topic);
+  applyCheckpoint(topic, cp); save();
+  toast(`${topic.title}: ${before} % → ${pct(topic)} %`);
+  if (location.hash !== "#/t/" + topic.id) location.hash = "#/t/" + topic.id; else render();
+}
+
+/* ---------- Modální okna ---------- */
+function modal(html, onMount) {
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); });
+  document.body.appendChild(bg);
+  onMount?.(bg, () => bg.remove());
+}
+function pasteModal(topic, prefill) {
+  modal(`<h3>Vložit checkpoint</h3>
+    <p class="sub">Vlož blok, který vypsal ChatGPT po napsání „checkpoint“.</p>
+    <textarea id="cpText" placeholder="${esc(FORMAT_HELP)}">${esc(prefill || "")}</textarea>
+    <div class="row" style="margin-top:12px"><button class="ghost grow" id="cpCancel">Zrušit</button><button class="grow" id="cpOk">Načíst</button></div>`,
+    (el, close) => {
+      $("#cpCancel", el).onclick = close;
+      $("#cpOk", el).onclick = () => {
+        const cp = parseCheckpoint($("#cpText", el).value);
+        if (!cp) { toast("Nenašel jsem žádné položky [x] / [ ]"); return; }
+        close(); handleCheckpoint(cp, topic);
+      };
+      setTimeout(() => $("#cpText", el).focus(), 50);
+    });
+}
+function newTopicModal(prefillTitle = "", prefillGoal = "") {
+  modal(`<h3>Nové téma</h3>
+    <label>Co se chceš naučit?</label><input id="ntTitle" value="${esc(prefillTitle)}" placeholder="např. Jak funguje auto">
+    <label>Cíl / kontext (nepovinné)</label><input id="ntGoal" value="${esc(prefillGoal)}" placeholder="např. chci rozumět, co mi říká mechanik">
+    <div class="row" style="margin-top:16px"><button class="ghost grow" id="ntCancel">Zrušit</button><button class="grow" id="ntOk">Začít v ChatGPT</button></div>`,
+    (el, close) => {
+      $("#ntCancel", el).onclick = close;
+      $("#ntOk", el).onclick = () => {
+        const title = $("#ntTitle", el).value.trim();
+        if (!title) { toast("Napiš název tématu"); return; }
+        close(); startTopic(title, $("#ntGoal", el).value);
+      };
+      if (!prefillTitle) setTimeout(() => $("#ntTitle", el).focus(), 50);
+    });
+}
+
+/* ---------- Obrazovky ---------- */
+function viewHome() {
+  const active = state.topics.filter(t => !t.archived).sort((a, b) => b.updated - a.updated);
+  const archived = state.topics.filter(t => t.archived);
+  const shown = state.shown;
+  return `
+  <div class="top"><span></span><button class="plain" onclick="location.hash='#/nastaveni'">Nastavení</button></div>
+  <h1>Co se dnes naučíš?</h1>
+  <p class="sub">Místo scrollování jedno téma dál.</p>
+
+  <h2>Rozpracovaná témata</h2>
+  ${active.length ? active.map(t => `
+    <a class="card topic" href="#/t/${t.id}">
+      <div class="row"><div class="title grow">${esc(t.title)}</div><span class="pct">${pct(t)} %</span></div>
+      <div class="meta">${t.items.filter(i => i.done).length}/${t.items.length} položek · ${ago(t.updated)}</div>
+      <div class="bar"><i style="width:${pct(t)}%"></i></div>
+    </a>`).join("") : `<div class="card empty">Zatím žádné téma. Vyber si návrh níže nebo začni vlastní.</div>`}
+
+  <div class="big-actions">
+    <button onclick="newTopicModal()">+ Nové téma</button>
+    <button class="ghost" onclick="pasteCheckpoint(null)">Vložit checkpoint z ChatGPT</button>
+  </div>
+
+  <div class="row" style="margin-top:28px"><h2 class="grow" style="margin:0">Návrhy</h2>
+    <button class="dice" id="dice" title="Nové návrhy" onclick="rollDice();render()">🎲</button></div>
+  <div class="sugg" style="margin-top:10px">
+    ${shown.length ? shown.map((s, i) => `
+      <div class="card">
+        <div class="body">
+          <div class="t">${esc(s.title)}</div>
+          ${s.summary ? `<div class="s">${esc(s.summary)}</div>` : ""}
+          ${s.source || s.url ? `<div class="src">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source || "zdroj")}</a>` : esc(s.source)}</div>` : ""}
+        </div>
+        <div class="stack">
+          <button style="padding:8px 12px" onclick="pickSuggestion(${i})">Začít</button>
+          <button class="plain" style="font-size:13px" onclick="dismissSuggestion(${i})">Nechci</button>
+        </div>
+      </div>`).join("") : `<div class="card empty">Žádné návrhy. Přidej vlastní v Nastavení, nebo hoď kostkou.</div>`}
+  </div>
+  <button class="plain" style="margin-top:6px" onclick="addSuggestionModal()">+ Uložit nápad na později</button>
+
+  ${archived.length ? `<h2>Archiv</h2>${archived.map(t => `
+    <a class="card topic" href="#/t/${t.id}"><div class="row"><div class="title grow" style="font-weight:500">${esc(t.title)}</div><span class="pct">${pct(t)} %</span></div></a>`).join("")}` : ""}
+  `;
+}
+
+function viewTopic(t) {
+  if (!t) return `<p class="empty">Téma nenalezeno. <a href="#/">Zpět</a></p>`;
+  const p = pct(t);
+  return `
+  <div class="top"><button class="plain" onclick="location.hash='#/'">‹ Témata</button>
+    <button class="plain" onclick="topicMenu('${t.id}')">Upravit</button></div>
+  <h1>${esc(t.title)}</h1>
+  ${t.goal ? `<p class="sub">${esc(t.goal)}</p>` : ""}
+  <div class="row" style="margin-top:8px"><div class="grow bar" style="margin:0"><i style="width:${p}%"></i></div><span class="pct">${p} %</span></div>
+  ${t.note ? `<div class="note">📌 ${esc(t.note)}</div>` : ""}
+
+  <div class="big-actions">
+    <button onclick="continueTopic('${t.id}')">${t.items.length ? "Pokračovat v ChatGPT" : "Začít v ChatGPT"}</button>
+    <button class="ghost" onclick="pasteCheckpoint(state.topics.find(x=>x.id==='${t.id}'))">Vložit checkpoint</button>
+  </div>
+  ${t.chatUrl ? "" : `<small class="hint">Tip: v ChatGPT zkopíruj odkaz na konverzaci (Sdílet → Kopírovat odkaz, nebo z adresy) a ulož ho přes „Upravit“ – pak „Pokračovat“ otevře rovnou tenhle chat.</small>`}
+
+  <h2>Checklist</h2>
+  <div class="card" style="padding-top:2px;padding-bottom:2px">
+    ${t.items.length ? `<ul class="items">${t.items.map(i => `
+      <li class="${i.done ? "done" : ""}">
+        <button class="check ${i.done ? "on" : ""}" aria-label="Hotovo" onclick="toggleItem('${t.id}','${i.id}')"></button>
+        <span class="txt" onclick="editItem('${t.id}','${i.id}')">${esc(i.text)}</span>
+        <button class="x" aria-label="Smazat" onclick="deleteItem('${t.id}','${i.id}')">×</button>
+      </li>`).join("")}</ul>` : `<p class="empty">Checklist se objeví po prvním checkpointu z ChatGPT.<br>Nebo přidej položky ručně.</p>`}
+  </div>
+  <form class="row" style="margin-top:10px" onsubmit="addItem(event,'${t.id}')">
+    <input class="grow" name="text" placeholder="Přidat položku…"><button>Přidat</button>
+  </form>
+  `;
+}
+
+function viewSettings() {
+  const s = state.settings;
+  const projInstr = projectInstructions();
+  return `
+  <div class="top"><button class="plain" onclick="location.hash='#/'">‹ Zpět</button><span></span></div>
+  <h1>Nastavení</h1>
+
+  <h2>Jak otevírat ChatGPT</h2>
+  <div class="seg">
+    ${[["link", "Odkaz ?q="], ["shortcut", "Zkratka"], ["copy", "Jen kopírovat"]].map(([v, l]) =>
+      `<button class="${s.openMode === v ? "on" : ""}" onclick="setMode('${v}')">${l}</button>`).join("")}
+  </div>
+  <small class="hint">${{
+    link: "Otevře chatgpt.com s předvyplněným promptem. Pokud se v aplikaci ChatGPT prompt neobjeví, přepni na Zkratku.",
+    shortcut: "Spustí zkratku v aplikaci Zkratky, která prompt pošle do ChatGPT. Návod níže.",
+    copy: "Prompt jen zkopíruje – ChatGPT si otevřeš sám a vložíš.",
+  }[s.openMode]} Prompt se vždy zároveň zkopíruje do schránky.</small>
+  ${s.openMode === "shortcut" ? `
+    <label>Název zkratky</label><input value="${esc(s.shortcutName)}" onchange="state.settings.shortcutName=this.value;save()">
+    <details style="margin-top:10px"><summary>Jak zkratku vytvořit</summary>
+      <ol style="font-size:14px;padding-left:20px">
+        <li>Otevři <b>Zkratky</b> → + → pojmenuj ji „${esc(s.shortcutName)}“.</li>
+        <li>V detailu zkratky zapni, že přijímá <b>vstup (Text)</b>.</li>
+        <li>Přidej akci aplikace <b>ChatGPT</b> (např. „Nová konverzace“ / „Ask ChatGPT“) a jako text dej <b>Vstup zkratky</b>. Zapni otevření v aplikaci.</li>
+      </ol></details>` : ""}
+
+  <h2>Instrukce pro ChatGPT (jednorázově)</h2>
+  <p class="sub" style="font-size:14px">Vlož do ChatGPT → Nastavení → Personalizace → Vlastní instrukce, nebo do instrukcí projektu. Díky tomu bude checkpoint vždy ve správném formátu.</p>
+  <pre class="copybox">${esc(projInstr)}</pre>
+  <button class="ghost" onclick="copyText(projectInstructions());toast('Zkopírováno')">Zkopírovat instrukce</button>
+
+  <h2>Odbourat X / YouTube</h2>
+  <ol style="font-size:14px;padding-left:20px;margin:0">
+    <li>Přidej si tuhle stránku na plochu: Safari → Sdílet → <b>Přidat na plochu</b>.</li>
+    <li>Zkratky → Automatizace → + → <b>Aplikace</b> → vyber X, YouTube, Instagram → „Je otevřena“ → <b>Spustit okamžitě</b>.</li>
+    <li>Akce: <b>Otevřít URL</b> s adresou této stránky (nebo „Otevřít aplikaci“ Učení, pokud ji nabídne).</li>
+  </ol>
+
+  <h2>Návrhy témat</h2>
+  <p class="sub" style="font-size:14px">${pool().length} návrhů v zásobníku (${remotePool.length} ze souboru suggestions.json, ${state.customPool.length} vlastních).</p>
+  <button class="ghost" onclick="addSuggestionModal()">+ Přidat vlastní návrh</button>
+  ${state.dismissed.length ? `<button class="plain" onclick="state.dismissed=[];save();render()">Obnovit ${state.dismissed.length} odmítnutých</button>` : ""}
+
+  <h2>Záloha</h2>
+  <p class="sub" style="font-size:14px">Data jsou jen v tomhle telefonu. Občas si udělej zálohu.</p>
+  <div class="row"><button class="ghost grow" onclick="exportData()">Exportovat</button><button class="ghost grow" onclick="importData()">Importovat</button></div>
+  `;
+}
+
+function projectInstructions() {
+  return `Používám aplikaci na učení, která sleduje témata pomocí checklistu. Když se se mnou učíš nějaké téma:
+- Veď checklist konkrétních věcí, které mám zvládnout. Položku odškrtni [x] až když si ověříš, že ji chápu.
+- Checklist se může měnit: když narazíme na něco důležitého, navrhni přidat položku; nepodstatné můžeš navrhnout odebrat.
+- Když napíšu „checkpoint“, vypiš aktuální stav PŘESNĚ v tomto formátu v bloku kódu (nic jiného v bloku):
+${FORMAT_HELP}
+- Když ti pošlu blok CHECKPOINT, ber ho jako aktuální platný stav (mohl jsem ho upravit) a navaž na něj.`;
+}
+
+/* ---------- Handlery ---------- */
+const findT = id => state.topics.find(t => t.id === id);
+function continueTopic(id) {
+  const t = findT(id);
+  const prompt = t.items.length ? continuePrompt(t) : startPrompt(t.title, t.goal);
+  t.updated = Date.now(); save();
+  sendToChatGPT(prompt, t.chatUrl);
+}
+function toggleItem(tid, iid) { const t = findT(tid); const i = t.items.find(x => x.id === iid); i.done = !i.done; t.updated = Date.now(); save(); render(); }
+function deleteItem(tid, iid) { const t = findT(tid); t.items = t.items.filter(x => x.id !== iid); save(); render(); }
+function editItem(tid, iid) {
+  const t = findT(tid); const i = t.items.find(x => x.id === iid);
+  const v = prompt("Upravit položku", i.text); if (v === null) return;
+  if (v.trim()) i.text = v.trim(); else t.items = t.items.filter(x => x.id !== iid);
+  save(); render();
+}
+function addItem(e, tid) {
+  e.preventDefault(); const v = e.target.text.value.trim(); if (!v) return;
+  const t = findT(tid); t.items.push({ id: uid(), text: v, done: false }); t.updated = Date.now(); save(); render();
+}
+function topicMenu(id) {
+  const t = findT(id);
+  modal(`<h3>Upravit téma</h3>
+    <label>Název</label><input id="emTitle" value="${esc(t.title)}">
+    <label>Cíl / kontext</label><input id="emGoal" value="${esc(t.goal)}">
+    <label>Odkaz na konverzaci nebo projekt v ChatGPT</label><input id="emUrl" value="${esc(t.chatUrl)}" placeholder="https://chatgpt.com/c/…" inputmode="url">
+    <label>Poznámka</label><input id="emNote" value="${esc(t.note)}">
+    <div class="row" style="margin-top:16px"><button class="ghost grow" id="emCancel">Zrušit</button><button class="grow" id="emOk">Uložit</button></div>
+    <div class="row" style="margin-top:20px">
+      <button class="plain grow" id="emArch">${t.archived ? "Vrátit z archivu" : "Archivovat"}</button>
+      <button class="danger grow" id="emDel">Smazat téma</button></div>`,
+    (el, close) => {
+      $("#emCancel", el).onclick = close;
+      $("#emOk", el).onclick = () => {
+        t.title = $("#emTitle", el).value.trim() || t.title; t.goal = $("#emGoal", el).value.trim();
+        t.chatUrl = $("#emUrl", el).value.trim(); t.note = $("#emNote", el).value.trim();
+        save(); close(); render();
+      };
+      $("#emArch", el).onclick = () => { t.archived = !t.archived; save(); close(); location.hash = "#/"; render(); };
+      $("#emDel", el).onclick = () => {
+        if (!confirm(`Opravdu smazat „${t.title}“?`)) return;
+        state.topics = state.topics.filter(x => x.id !== id); save(); close(); location.hash = "#/";
+      };
+    });
+}
+function pickSuggestion(i) { const s = state.shown[i]; newTopicModal(s.title, s.summary || ""); }
+function dismissSuggestion(i) {
+  const s = state.shown[i]; state.dismissed.push(s.title);
+  const rest = pool().filter(p => !state.shown.some(x => norm(x.title) === norm(p.title)));
+  state.shown.splice(i, 1, ...(rest.length ? [rest[Math.floor(Math.random() * rest.length)]] : []));
+  save(); render();
+}
+function addSuggestionModal() {
+  modal(`<h3>Uložit nápad</h3>
+    <p class="sub">Třeba něco, co tě zaujalo cestou – projeví se v návrzích.</p>
+    <label>Téma</label><input id="asTitle"><label>Poznámka (nepovinné)</label><input id="asSum">
+    <div class="row" style="margin-top:16px"><button class="ghost grow" id="asCancel">Zrušit</button><button class="grow" id="asOk">Uložit</button></div>`,
+    (el, close) => {
+      $("#asCancel", el).onclick = close;
+      $("#asOk", el).onclick = () => {
+        const title = $("#asTitle", el).value.trim(); if (!title) return;
+        const s = { title, summary: $("#asSum", el).value.trim(), source: "vlastní nápad" };
+        state.customPool.unshift(s);
+        if (state.shown.length < 3) state.shown.push(s);
+        save(); close(); render(); toast("Uloženo");
+      };
+      setTimeout(() => $("#asTitle", el).focus(), 50);
+    });
+}
+function setMode(m) { state.settings.openMode = m; save(); render(); }
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const file = new File([blob], `uceni-zaloha-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+  if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
+  else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
+}
+function importData() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+  inp.onchange = async () => {
+    try {
+      const s = JSON.parse(await inp.files[0].text());
+      if (!Array.isArray(s.topics)) throw 0;
+      if (!confirm(`Nahradit současná data (${state.topics.length} témat) zálohou (${s.topics.length} témat)?`)) return;
+      state = { ...structuredClone(DEFAULT_STATE), ...s }; save(); render(); toast("Obnoveno");
+    } catch (e) { toast("Neplatný soubor zálohy"); }
+  };
+  inp.click();
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const h = location.hash;
+  let html;
+  if (h.startsWith("#/t/")) html = viewTopic(findT(h.slice(4)));
+  else if (h === "#/nastaveni") html = viewSettings();
+  else html = viewHome();
+  $("#app").innerHTML = html;
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("storage", () => { state = load(); render(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { state = load(); render(); } });
+render();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
