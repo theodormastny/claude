@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Výzkum obchodních strategií</title>
+<meta name="claude:search" content="Výzkumná zpráva s backtesty obchodních strategií (trend following, mean reversion, risk parity, pairs trading, sezónnost) na akciích, ETF a kryptu. Ukazuje křivky kapitálu, Sharpe ratio, chybovost obchodů, test přeoptimalizace a filtrovatelnou tabulku všech výsledků. Podobá se kvantitativní research zprávě nebo výroční zprávě fondu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mute:light-dark(#5c5c5c,#a89e99);--line:light-dark(#e4e4e4,#2e2522);--soft:light-dark(#f4f4f4,#1d1613);--acc:light-dark(#ff4a1c,#ff6a3d);--acc-ink:light-dark(#c42d06,#ff8a63);--ref:light-dark(#8a8a8a,#8f8682)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px;background:var(--soft);padding:1px 5px;border-radius:4px}
+html{scroll-padding-top:72px}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.4vw,56px);max-width:16em}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:12px;max-width:20em}
+h3{font-size:18px;margin:24px 0 6px}
+p{max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:48px 0;border-top:1px solid var(--line)}
+header{padding:40px 0 24px}
+.lede{font-size:18px;color:var(--mute);margin:14px 0 0}
+nav .scroll,nav.scroll{scrollbar-width:none}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px 0;font-size:14px}
+nav a{flex:none;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}nav a:hover{border-color:var(--acc)}
+@media(min-width:900px){nav.nb{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:26px 0}
+.kpi .big{font-size:clamp(34px,4.4vw,50px)}
+.kpi .big.acc{color:var(--acc-ink)}
+.kpi small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:3}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 0}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-top:18px}
+.card h3{margin-top:0}.card p{margin:4px 0;font-size:15px}.card .who{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--soft);margin-left:6px;vertical-align:2px}
+.tag.yes{background:var(--acc);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);cursor:pointer;user-select:none}
+td.neg{color:var(--acc-ink)}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.bars{display:grid;gap:3px}
+.bar{height:10px;border-radius:0 4px 4px 0;background:var(--acc)}
+.bar.o{background:var(--ink);opacity:.75}
+.track{position:relative}
+.refline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ref)}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px}
+.hm table{font-size:12px}.hm td{text-align:center;border:2px solid var(--bg);padding:5px 2px}
+.hm th{font-size:12px;cursor:default;text-align:center}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+select,input{font:16px "Instrument Sans",sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+select:focus,input:focus,button:focus{outline:2px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.verdict{background:var(--acc);color:#fff;padding:36px 0}
+.verdict h2{color:#fff}.verdict p,.verdict li{max-width:75ch}
+ol li,ul li{margin:6px 0;max-width:75ch}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Žádná z 480 testovaných variant neporazila buy &amp; hold na výnosu. Vítězí tam, kde jde o přežití propadů.</h1>
+  <p class="lede">Backtest 11 rodin strategií, které používají kvantitativní fondy, na <span id="ntick"></span> tickerech (ETF, akcie, krypto, 2004–2026) s poplatky, bezrizikovou sazbou, out-of-sample testem a korekcí na vícenásobné testování.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Kombinovaný bot</span><span><i class="sw" style="background:var(--ref)"></i>SPY buy &amp; hold</span><span>logaritmická osa, 1 = počáteční kapitál</span></div>
+  <div class="chart" id="eq"></div>
+  <div class="chart" id="dd" style="margin-top:6px"></div>
+</header>
+<nav class="nb"><div class="wrap scroll" style="display:flex;gap:18px">
+  <a href="#fondy">Co dělají fondy</a><a href="#strategie">Strategie</a><a href="#chybovost">Chybovost a overfitting</a><a href="#robustnost">Robustnost</a><a href="#portfolia">Portfolia</a><a href="#bot">Bot</a><a href="#vse">Všechny výsledky</a><a href="#zaver">Závěr</a>
+</div></nav>
+
+<section id="fondy"><div class="wrap">
+  <h2>Fondy vydělávají na rizikových prémiích a na diverzifikaci, ne na předpovídání cen</h2>
+  <p>Matematika každé strategie je stejná: <b>očekávaný zisk na obchod = P(výhra) × průměrná výhra − P(prohra) × průměrná ztráta − náklady</b>. Strategie s úspěšností 25 % může vydělávat (trend following: malé ztráty, velké výhry), strategie s úspěšností 75 % může prodělávat (mean reversion: malé výhry, občas velká ztráta). Proto níže ukazuji obojí – úspěšnost i profit factor. Pro portfolio pak platí „fundamental law of active management“ (Grinold &amp; Kahn): IR ≈ IC × √počet nezávislých sázek – hodně slabě korelovaných zdrojů výnosu je víc než jedna geniální strategie.</p>
+  <div class="cards" id="firms"></div>
+</div></section>
+
+<section id="strategie"><div class="wrap">
+  <h2>Trend following vyhrává na kryptu, na akciích a ETF hlavně ořezává propady</h2>
+  <p>Medián Sharpe ratio (výnos nad T-bills / volatilita, anualizováno) přes všechny tickery. Šedá svislá čára = medián buy &amp; hold. Nejdůležitější sloupec vpravo: o kolik strategie typicky zmenší maximální propad oproti držení.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Celé období</span><span><i class="sw" style="background:var(--ink);opacity:.75"></i>Out-of-sample 2016–2026</span></div>
+  <div class="rows" id="sbars"></div>
+  <h3>Detail podle strategie</h3>
+  <div class="scroll"><table id="stbl"></table></div>
+  <h3>Medián Sharpe podle třídy aktiv</h3>
+  <div class="scroll"><table id="ctbl"></table></div>
+</div></section>
+
+<section id="chybovost"><div class="wrap">
+  <h2>Nejlepší desetina strategií ztratila po roce 2016 víc než polovinu svého Sharpe</h2>
+  <div class="grid2">
+    <div>
+      <p id="ovtext"></p>
+      <h3>Jak měřím chybovost</h3>
+      <ul>
+        <li><b>Chybovost obchodů</b> – podíl ztrátových obchodů (ErrorRate = 1 − WinRate) a profit factor (součet zisků / součet ztrát).</li>
+        <li><b>95% interval Sharpe</b> – směrodatná chyba podle Lo (2002) s korekcí na šikmost a tlusté chvosty.</li>
+        <li><b>PSR</b> – pravděpodobnost, že skutečný Sharpe je &gt; 0.</li>
+        <li><b>Deflated Sharpe (DSR)</b> – totéž, ale po zohlednění, že jsem zkusil <span class="nt"></span> variant. Při tolika pokusech nějaká vypadá skvěle čistě náhodou.</li>
+        <li><b>Out-of-sample</b> – parametry jsou z literatury, ne optimalizované; 2004–2015 je in-sample, 2016–2026 test.</li>
+        <li><b>Zpoždění o den (lag 2)</b> – když signál provedu o den později. Pokud se edge zhroutí, závisí na přesné exekuci.</li>
+        <li><b>Block bootstrap</b> – 1000 přeskládání historie bota pro pravděpodobnost, že je výsledek náhoda.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="legend"><span>Každý bod = jedna strategie na jednom tickeru. Čára = OOS stejné jako IS.</span></div>
+      <div class="chart" id="scat"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="robustnost"><div class="wrap">
+  <h2>Parametry trendu jsou ploché „náhorní plošiny“, mean reversion je citlivější</h2>
+  <p>Sharpe pro celou mřížku parametrů. Robustní strategie má podobná čísla v okolí – ne jednu svítící buňku. SMA cross: řádky = rychlý průměr, sloupce = pomalý. RSI(2): řádky = vstupní práh RSI, sloupce = délka výstupního průměru.</p>
+  <div class="heat" id="heat"></div>
+  <h3>Walk-forward optimalizace SMA vs. pevné parametry</h3>
+  <p>Každý rok vyberu nejlepší kombinaci podle předchozích 5 let a použiju ji na další rok. Optimalizace pevné 50/200 neporazila – typický projev overfittingu. „Nejlepší zpětně“ je nedosažitelné číslo, které by ukázal naivní backtest.</p>
+  <div class="scroll"><table id="wftbl"></table></div>
+</div></section>
+
+<section id="portfolia"><div class="wrap">
+  <h2>Risk parity a obyčejné 60/40 mají nejlepší poměr výnos/riziko, pairs trading nevydělal</h2>
+  <p>Strategie přes více aktiv, měsíční rebalance (pairs denně). Porovnání s SPY a klasickým 60/40 (SPY/IEF).</p>
+  <div class="scroll"><table id="ptbl"></table></div>
+</div></section>
+
+<section id="bot"><div class="wrap">
+  <h2>Kombinovaný bot: poloviční výnos SPY, ale propad −19&nbsp;% místo −34&nbsp;% a plus v roce 2022</h2>
+  <p>Váhy jsem stanovil <b>předem</b> z ekonomické logiky (diverzifikace typů prémií), ne podle nejlepších výsledků – jinak by výsledek byl zkreslený výběrem. Bot je dnes připravený jako generátor signálů (<code>src/bot.py</code>), obchody nezadává.</p>
+  <div class="grid2">
+    <div>
+      <h3>Složení</h3><div class="rows" id="wbars"></div>
+      <h3>Korelace složek</h3><div class="scroll"><table id="corr"></table></div>
+    </div>
+    <div>
+      <h3>Roční výnosy</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Bot</span><span><i class="sw" style="background:var(--ref)"></i>SPY</span></div>
+      <div class="chart" id="yr"></div>
+    </div>
+  </div>
+  <h3>Bot vs. benchmark a jednotlivé složky (od 9/2015)</h3>
+  <div class="scroll"><table id="btbl"></table></div>
+  <p class="note" id="bootnote"></p>
+</div></section>
+
+<section id="vse"><div class="wrap">
+  <h2>Všech <span id="nall"></span> backtestů</h2>
+  <div class="filters">
+    <select id="fcls" aria-label="Třída aktiv"><option value="">Všechny třídy</option><option value="etf">ETF</option><option value="stock">Akcie</option><option value="crypto">Krypto</option></select>
+    <select id="fstr" aria-label="Strategie"><option value="">Všechny strategie</option></select>
+    <input id="ftic" placeholder="Ticker (např. SPY)" aria-label="Ticker">
+  </div>
+  <p class="note">Kliknutím na záhlaví seřadíte. Sharpe IS/OOS = in-sample do 2015 / out-of-sample od 2016.</p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table id="all"></table></div>
+</div></section>
+
+<section class="verdict" id="zaver"><div class="wrap">
+  <h2>Závěr: co z toho plyne pro skutečný bot</h2>
+  <ol>
+    <li><b>Neexistuje strategie, která na denních datech spolehlivě „tiskne peníze“.</b> Po korekci na <span class="nt"></span> pokusů nemá žádný výsledek DSR &gt; 95 %. Kdo slibuje opak, buď přeoptimalizoval, nebo má výhodu, kterou retail nemá (latence, tok objednávek, data).</li>
+    <li><b>Reálná hodnota je v řízení rizika.</b> Trendový filtr + volatility targeting typicky ořízne maximální propad o 20–30 procentních bodů. Na BTC: Sharpe 1,19 a propad −20 % místo −83 %.</li>
+    <li><b>Mean reversion (RSI(2), IBS) funguje jen na indexech a závisí na exekuci</b> – IBS při zpoždění o den ztratí téměř vše. Na kryptu a jednotlivých akciích ne.</li>
+    <li><b>Pairs trading s klouzavou regresí na ETF/akciích nevydělal</b> – edge byl arbitrážován (stat-arb fondy na tom staví s tisíci páry, intradenními daty a nízkými náklady).</li>
+    <li><b>Doporučení:</b> jádro = risk parity + trend filtr s vol targetingem (akcie, krypto), malý podíl RSI(2) na SPY/QQQ. 3–6 měsíců paper tradingu přes <code>bot.py</code>, teprve pak malý reálný kapitál. Páka jen tehdy, když forward test sedí s backtestem.</li>
+  </ol>
+  <p style="font-size:14px;opacity:.9">Backtest není záruka budoucích výsledků a tohle není investiční doporučení. Omezení: survivorship bias u jednotlivých akcií (vybrané dnešní velké firmy), krátká historie krypta, exekuce na close bez slippage nad rámec 3–20 bps, daně neuvažovány.</p>
+</div></section>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dd_=(d,k)=>typeof d==='number'?d:k;
+const fx=(x,d)=>{const v=Math.abs(x)<0.5*10**-d?0:x;return v.toFixed(d).replace('.',',').replace('-','−')};
+const pct=(x,d)=>x==null?'–':fx(x*100,dd_(d,1))+' %';
+const num=(x,d)=>x==null?'–':fx(x,dd_(d,2));
+const pctS=(x,d)=>pct(x,d);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg';
+
+$('ntick').textContent=D.nTickers;$('nall').textContent=D.single.length;
+document.querySelectorAll('.nt').forEach(e=>e.textContent=D.nTrials);
+const bot=D.bot.find(r=>r.Name.startsWith('Bot')),spy=D.bot.find(r=>r.Name.startsWith('SPY'));
+const btc=D.single.find(r=>r.Ticker==='BTC-USD'&&r.Strategy==='Trend + vol target');
+const btcBH=D.single.find(r=>r.Ticker==='BTC-USD'&&r.Strategy==='Buy&Hold');
+$('kpis').innerHTML=[
+ [pctS(bot.MaxDD,0),'max. propad bota vs. '+pctS(spy.MaxDD,0)+' u SPY (2015–2026)',1],
+ [pctS(bot.CAGR,1),'roční výnos bota vs. '+pctS(spy.CAGR,1)+' u SPY',0],
+ [num(btc.Sharpe),'Sharpe BTC trend + vol target, propad '+pctS(btc.MaxDD,0)+' místo '+pctS(btcBH.MaxDD,0),1],
+ [pct(D.beatBH,0),'variant mělo vyšší Sharpe než buy & hold stejného tickeru',0],
+ [String(D.dsr95),'výsledků prošlo Deflated Sharpe testem (z '+D.nTrials+')',0],
+].map(([v,t,a])=>`<div class="kpi"><div class="big ${a?'acc':''}">${esc(v)}</div><small>${esc(t)}</small></div>`).join('');
+
+// ---------- line charts with hover
+function lineChart(el,{t,series,log,h,fmt,zeroTop}){
+  const draw=()=>{
+    const W=el.clientWidth,H=h,m={l:46,r:64,t:10,b:22};
+    const ys=series.flatMap(s=>s.v).filter(v=>v!=null);
+    let lo=Math.min(...ys),hi=Math.max(...ys); if(zeroTop)hi=0;
+    const f=log?Math.log:(x=>x);
+    const X=i=>m.l+(W-m.l-m.r)*i/(t.length-1),Y=v=>m.t+(H-m.t-m.b)*(1-(f(v)-f(lo))/(f(hi)-f(lo)||1));
+    let g='';
+    const ticks=log?[1,1.5,2,3,4,5].filter(v=>v>=lo&&v<=hi):[0,-.1,-.2,-.3].filter(v=>v>=lo&&v<=hi);
+    ticks.forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${esc(fmt(v))}</text>`});
+    let yr=-1;t.forEach((d,i)=>{const y=+d.slice(0,4);if(y!==yr&&y%2===0&&d.slice(5,7)<='01'){yr=y;g+=`<text x="${X(i)}" y="${H-4}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${y}</text>`}else if(y!==yr)yr=y});
+    series.forEach(s=>{const p=s.v.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+      g+=`<path d="${p}" fill="none" stroke="${css(s.c)}" stroke-width="2" stroke-linejoin="round"/>`;
+      const last=s.v.length-1; if(s.label)g+=`<text x="${X(last)+6}" y="${Y(s.v[last])+4}" font-size="13" font-weight="600" fill="${css('--ink')}">${esc(s.label)}</text>`});
+    g+=`<line class="cx" y1="${m.t}" y2="${H-m.b}" stroke="${css('--mute')}" stroke-dasharray="3 3" opacity="0"/>`;
+    el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip"></div>`;
+    const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cx=el.querySelector('.cx');
+    svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;
+      const i=Math.max(0,Math.min(t.length-1,Math.round((x-m.l)/(W-m.l-m.r)*(t.length-1))));
+      cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('opacity',1);
+      tip.innerHTML=esc(t[i])+'<br>'+series.map(s=>esc(s.name)+': '+esc(fmt(s.v[i]))).join('<br>');
+      tip.style.opacity=1;tip.style.left=Math.min(X(i)+10,W-150)+'px';tip.style.top='8px'});
+    svg.addEventListener('pointerleave',()=>{tip.style.opacity=0;cx.setAttribute('opacity',0)});
+  };
+  const ro=new ResizeObserver(draw);ro.observe(el);
+}
+lineChart($('eq'),{t:D.eq.t,log:true,h:300,fmt:v=>num(v,2)+'×',series:[{name:'SPY',v:D.eq.spy,c:'--ref',label:'SPY'},{name:'Bot',v:D.eq.bot,c:'--acc',label:'Bot'}]});
+lineChart($('dd'),{t:D.eq.t,h:140,zeroTop:true,fmt:v=>pctS(v,0),series:[{name:'Propad SPY',v:D.eq.ddspy,c:'--ref'},{name:'Propad bota',v:D.eq.ddbot,c:'--acc'}]});
+
+// ---------- firms
+const firms=[
+ ['Trend following / CTA','Man AHL, Winton, AQR Managed Futures, Aspect','Kupuje to, co roste, shortuje, co padá, napříč desítkami trhů; pozice škáluje podle volatility. Funguje díky pomalé reakci investorů a útěku do bezpečí v krizích (Moskowitz, Ooi, Pedersen 2012).','TSMOM, SMA, Donchian, vol target',1],
+ ['Risk parity','Bridgewater (All Weather), AQR','Každé aktivum (akcie, dluhopisy, zlato, komodity) přispívá stejným rizikem, ne stejnými penězi. Těží z diverzifikace a z toho, že méně rizikové aktivum má lepší výnos na jednotku rizika.','Inverse-vol portfolio, 10% vol target',1],
+ ['Statistická arbitráž','Renaissance, D.E. Shaw, Two Sigma','Tisíce malých sázek na návrat cen k průměru mezi příbuznými instrumenty, často intradenně. Výhodou jsou data, infrastruktura a nízké náklady – edge per obchod je zlomek bps.','Pairs trading (KO/PEP, XOM/CVX…)',1],
+ ['Krátkodobá mean reversion','Prop desky, Connors Research','Index po prudkém poklesu ve zdravém trendu má tendenci se odrazit (likvidita pro panikařící prodávající).','RSI(2), Bollinger, IBS',1],
+ ['Faktory a cross-sectional momentum','AQR, Dimensional, Two Sigma','Long nejlepší / short nejhorší aktiva podle momenta, hodnoty, kvality. Kompenzace za riziko a behaviorální chyby.','Sektorová rotace, dual momentum',1],
+ ['Sezónnost','Kvantitativní fondy jako doplněk','Přelom měsíce: přítok peněz z výplat a penzijních fondů zvedá ceny posledního a prvních dnů měsíce.','Turn of month',1],
+ ['Market making / HFT','Citadel Securities, Jane Street, Virtu','Vydělávají na spreadu a rychlosti v mikrosekundách. Pro retail bota nedosažitelné – netestováno.','–',0],
+ ['Prodej volatility','Opční desky, vol fondy','Inkasují pojistnou prémii za opce; stabilní zisky s občasnou katastrofou (únor 2018, březen 2020). Vyžaduje opční data – netestováno.','–',0],
+];
+$('firms').innerHTML=firms.map(([n,w,d,t,y])=>`<div class="card"><h3>${esc(n)}<span class="tag ${y?'yes':''}">${y?'testováno':'mimo dosah'}</span></h3><p class="who">${esc(w)}</p><p>${esc(d)}</p><p class="who">Zde: ${esc(t)}</p></div>`).join('');
+
+// ---------- strategy bars
+const bhS=D.byStrategy.find(r=>r.Strategy==='Buy&Hold').sharpe;
+const mx=Math.max(...D.byStrategy.map(r=>Math.max(r.sharpe,r.oos)))*1.05;
+$('sbars').innerHTML=D.byStrategy.map(r=>`<div class="row"><span>${esc(r.Strategy)}</span><div class="track"><div class="bars"><div class="bar" style="width:${Math.max(0,r.sharpe/mx*100)}%" title="Celé období ${num(r.sharpe)}"></div><div class="bar o" style="width:${Math.max(0,r.oos/mx*100)}%" title="OOS ${num(r.oos)}"></div></div><i class="refline" style="left:${bhS/mx*100}%"></i></div><span>${num(r.sharpe)}</span></div>`).join('');
+
+function table(el,cols,rows,sortable){
+  let key=null,dir=-1;
+  const render=()=>{const rs=key?[...rows].sort((a,b)=>((a[key]??-1e9)>(b[key]??-1e9)?1:-1)*dir):rows;
+    el.innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c[0]}">${esc(c[1])}</th>`).join('')+'</tr></thead><tbody>'+
+    rs.map(r=>'<tr>'+cols.map(c=>{const v=r[c[0]],s=c[2]?c[2](v,r):esc(v);return `<td class="${typeof v==='number'&&v<0&&c[3]?'neg':''}">${s}</td>`}).join('')+'</tr>').join('')+'</tbody>'};
+  if(sortable)el.addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;dir=key===k?-dir:-1;key=k;render()});
+  render();return render;
+}
+table($('stbl'),[['Strategy','Strategie'],['sharpe','Sharpe',num],['oos','Sharpe OOS',num,1],['lag2','Sharpe lag 2',num],['beat','Lepší než B&H',v=>pct(v,0)],['win','Úspěšnost obchodů',v=>pct(v,0)],['pf','Profit factor',num],['trades','Obchodů',v=>v==null?'–':Math.round(v)],['expo','V trhu',v=>pct(v,0)],['dd','Max. propad',pctS,1],['ddimp','Propad vs. B&H',v=>v==null?'–':(v>0?'+':'')+num(v*100,0)+' pb']],D.byStrategy,true);
+const strs=D.byStrategy.map(r=>r.Strategy);
+const crow=strs.map(s=>{const o={Strategy:s};['etf','stock','crypto'].forEach(c=>{const r=D.byClass.find(x=>x.Class===c&&x.Strategy===s);o[c]=r?.sharpe;o[c+'dd']=r?.dd});return o});
+table($('ctbl'),[['Strategy','Strategie'],['etf','ETF',num,1],['etfdd','ETF propad',pctS],['stock','Akcie',num,1],['stockdd','Akcie propad',pctS],['crypto','Krypto',num,1],['cryptodd','Krypto propad',pctS]],crow,true);
+
+// ---------- scatter
+$('ovtext').textContent=`Korelace Sharpe ratio mezi obdobím 2004–2015 a 2016–2026 je jen ${num(D.isOosCorr)}. Strategie z nejlepší desetiny v in-sample měly průměrný Sharpe ${num(D.topDecile[0])}, ale out-of-sample už jen ${num(D.topDecile[1])}. To je cena za výběr „vítěze“ z backtestu: nejlepší výsledek je z velké části štěstí. Z ${D.nTrials} variant mělo ${D.psr95} statisticky významný Sharpe > 0 (PSR > 95 %), ale po korekci na počet pokusů (Deflated Sharpe) neprošla žádná.`;
+(function(){const el=$('scat');const pts=D.scatter.filter(p=>p[0]!=null&&p[1]!=null);
+ const draw=()=>{const W=el.clientWidth,H=Math.min(420,W),m={l:40,r:12,t:10,b:36};
+  const lo=-1.5,hi=3.2,X=v=>m.l+(W-m.l-m.r)*(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo),Y=v=>m.t+(H-m.t-m.b)*(1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo));
+  let g='';[-1,0,1,2,3].forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--line')}"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${X(v)}" y="${H-m.b+15}" font-size="12" text-anchor="middle" fill="${css('--mute')}">${v}</text><text x="${m.l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="${css('--mute')}">${v}</text>`});
+  g+=`<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="${css('--ref')}" stroke-width="2"/>`;
+  g+=pts.map((p,i)=>`<circle data-i="${i}" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="${css('--acc')}" fill-opacity=".55" stroke="${css('--bg')}" stroke-width="1"/>`).join('');
+  g+=`<text x="${(W+m.l)/2}" y="${H-2}" font-size="12" text-anchor="middle" fill="${css('--mute')}">Sharpe in-sample 2004–2015</text><text transform="translate(11,${(H-m.b)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="${css('--mute')}">Sharpe out-of-sample 2016–2026</text>`;
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip"></div>`;
+  const tip=el.querySelector('.tip');el.querySelector('svg').addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c){tip.style.opacity=0;return}const p=pts[+c.dataset.i];tip.innerHTML=`${esc(p[2])} · ${esc(p[3])}<br>IS ${num(p[0])} → OOS ${num(p[1])}`;tip.style.opacity=1;tip.style.left=Math.min(+c.getAttribute('cx')+10,W-180)+'px';tip.style.top=(+c.getAttribute('cy')-40)+'px'});
+  el.querySelector('svg').addEventListener('pointerleave',()=>tip.style.opacity=0)};
+ const ro2=new ResizeObserver(draw);ro2.observe(el)})();
+
+// ---------- heatmaps
+$('heat').innerHTML=D.grids.map(g=>{const vs=g.v.flat().filter(v=>v!=null),lo=Math.min(...vs),hi=Math.max(...vs);
+ return `<div class="hm"><h3>${esc(g.kind)} · ${esc(g.ticker)}</h3><table><thead><tr><th></th>${g.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${g.rows.map((r,i)=>`<tr><th>${r}</th>${g.v[i].map(v=>{if(v==null)return '<td>–</td>';const a=Math.round(12+78*(v-lo)/((hi-lo)||1));return `<td style="background:color-mix(in srgb,var(--acc) ${a}%,var(--bg));color:${a>55?'#fff':'var(--ink)'}">${num(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}).join('');
+table($('wftbl'),[['Ticker','Ticker'],['From','Od'],['Sharpe_walkforward','Walk-forward',num],['Sharpe_fixed_50_200','Pevné 50/200',num],['Sharpe_best_in_hindsight','Nejlepší zpětně',num]],D.wf);
+
+// ---------- portfolios
+table($('ptbl'),[['Strategy','Strategie'],['CAGR','Výnos p.a.',pctS,1],['Vol','Volatilita',v=>pct(v)],['Sharpe','Sharpe',num,1],['Sharpe_CI_lo','95% CI',(v,r)=>num(v)+' až '+num(r.Sharpe_CI_hi)],['Sharpe_IS','IS',num,1],['Sharpe_OOS','OOS',num,1],['Sharpe_lag2','Lag 2',num,1],['MaxDD','Max. propad',pctS,1],['MonthWin%','Ziskové měsíce',v=>pct(v,0)],['PSR','PSR',v=>pct(v,0)],['Start','Od']],D.port,true);
+
+// ---------- bot
+const wsum=Object.values(D.weights);$('wbars').innerHTML=Object.entries(D.weights).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><div class="bar" style="width:${v/Math.max(...wsum)*100}%"></div><span>${pct(v,1)}</span></div>`).join('');
+$('corr').innerHTML='<thead><tr><th></th>'+D.corr.names.map((n,i)=>`<th title="${esc(n)}">${i+1}</th>`).join('')+'</tr></thead><tbody>'+D.corr.m.map((r,i)=>`<tr><td>${i+1}. ${esc(D.corr.names[i])}</td>${r.map(v=>`<td style="background:color-mix(in srgb,var(--acc) ${Math.round(Math.abs(v)*70)}%,var(--bg))">${num(v)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+(function(){const el=$('yr');const draw=()=>{const W=el.clientWidth,rowH=24,H=D.yearly.length*rowH+20,mid=40+(W-140)*0.45,sc=((W-140)*0.5)/Math.max(...D.yearly.flatMap(r=>[Math.abs(r[1]),Math.abs(r[2])]));
+ let g=`<line x1="${mid}" x2="${mid}" y1="0" y2="${H-18}" stroke="${css('--mute')}"/>`;
+ D.yearly.forEach((r,i)=>{const y=i*rowH;[[r[1],'--acc',0],[r[2],'--ref',10]].forEach(([v,c,o])=>{const w=Math.abs(v)*sc;g+=`<rect x="${v<0?mid-w:mid}" y="${y+o+2}" width="${Math.max(1,w)}" height="9" rx="2" fill="${css(c)}"><title>${r[0]}: ${pctS(v)}</title></rect>`});
+  g+=`<text x="4" y="${y+16}" font-size="12" fill="${css('--mute')}">${r[0]}</text><text x="${W-4}" y="${y+16}" font-size="12" text-anchor="end" fill="${css('--ink')}">${pctS(r[1],0)} / ${pctS(r[2],0)}</text>`});
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`};const ro3=new ResizeObserver(draw);ro3.observe(el)})();
+table($('btbl'),[['Name','Portfolio / složka'],['CAGR','Výnos p.a.',pctS,1],['Vol','Volatilita',v=>pct(v)],['Sharpe','Sharpe',num,1],['Sharpe_CI_lo','95% CI Sharpe',(v,r)=>num(v)+' až '+num(r.Sharpe_CI_hi)],['MaxDD','Max. propad',pctS,1],['MonthWin%','Ziskové měsíce',v=>pct(v,0)],['PSR','PSR',v=>pct(v,0)]],D.bot);
+if(bot.boot_p_le0!=null)$('bootnote').textContent=`Block bootstrap (1000 opakování, bloky ~20 dní): pravděpodobnost, že skutečný Sharpe bota je ≤ 0, je ${pct(bot.boot_p_le0,1)}. Výsledek je tedy spíš reálný než náhodný, ale interval spolehlivosti Sharpe (${num(bot.Sharpe_CI_lo)} až ${num(bot.Sharpe_CI_hi)}) je široký – 11 let dat na přesné odhady nestačí.`;
+
+// ---------- explorer
+strs.forEach(s=>$('fstr').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+const cols=[['Ticker','Ticker'],['Strategy','Strategie'],['CAGR','Výnos p.a.',pctS,1],['Sharpe','Sharpe',num,1],['Sharpe_CI_lo','95% CI',(v,r)=>num(v)+'…'+num(r.Sharpe_CI_hi)],['Sharpe_IS','IS',num,1],['Sharpe_OOS','OOS',num,1],['Sharpe_lag2','Lag 2',num,1],['MaxDD','Propad',pctS,1],['WinRate','Úspěšnost',v=>pct(v,0)],['ErrorRate','Chybovost',v=>pct(v,0)],['ProfitFactor','Profit f.',num],['Trades','Obchodů'],['PSR','PSR',v=>pct(v,0)],['DSR','DSR',v=>pct(v,0)],['Years','Let',v=>num(v,1)]];
+const tb=$('all');let shown=D.single;const rr=()=>table(tb,cols,shown,true);
+const filt=()=>{const c=$('fcls').value,s=$('fstr').value,t=$('ftic').value.trim().toUpperCase();shown=D.single.filter(r=>(!c||r.Class===c)&&(!s||r.Strategy===s)&&(!t||r.Ticker.includes(t)));rr()};
+['fcls','fstr','ftic'].forEach(i=>$(i).addEventListener('input',filt));filt();
+addEventListener('claude:export',e=>e.detail.setRows('#all',shown.map(r=>Object.fromEntries(cols.map(c=>[c[1],r[c[0]]])))));
+}
+</script>
+</body>
+</html>
