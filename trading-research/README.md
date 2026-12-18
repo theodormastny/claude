@@ -24,6 +24,24 @@ risk parity, statistická arbitráž, mean reversion, momentum, sezónnost) na 4
 * **Risk parity** a obyčejné 60/40 mají nejlepší poměr výnos/riziko z portfolií.
 * Walk-forward optimalizace parametrů SMA neporazila pevné 50/200 → nepřeoptimalizovávat.
 
+## Hypotéza „nucené protistrany“: odraz po likvidační kaskádě na kryptu
+
+Test podle tipu „hledej, kdo je donucen prodat“. Hodinová data Binance USDT-M futures
+2020–2026, 28 mincí **včetně delistovaných** (LUNA, FTT, ANC, SRM…), 48 konfigurací
+(`src/crypto_liquidation.py`, kontroly v `src/crypto_liq_check.py`).
+
+| Signál: pád za 4 h > X × volatilita, výstup po 24 h | IS 2020–23 čistě/obchod | OOS 2024–26 čistě/obchod | Úspěšnost OOS |
+|---|---|---|---|
+| 2,5σ | +0,54 % | +0,12 % | 50 % |
+| 3,5σ | +0,86 % | +0,71 % | 53 % |
+| 4,5σ | +1,86 % | +1,83 % | 58 % |
+
+* Funguje jen extrém (skutečná kaskáda). Nejlepší konfigurace podle IS (mírné poklesy, výstup za 4 h) v OOS prodělávala.
+* Simulace s limitem 5 % na minci a max. 100 % v trhu: **+14,5 % ročně, Sharpe 0,83, propad −28 %**, OOS stejně.
+  S 10 % na minci méně výnosu a propad −45 % → velikost pozice je klíčová.
+* Rizika: zisk táhne ~10–20 krachových dní, nejhorší obchod −98 % (LUNA), 10. 10. 2025 velká ztráta,
+  hodinová data podhodnocují skluz v kaskádě, riziko burzy. Kandidát na paper trading, ne hotový bot.
+
 ## Metodika (proč se výsledkům dá věřit víc než typickému backtestu)
 
 * Žádný look-ahead: signál z close dne *t* se drží na výnosu *t → t+1*; test se zpožděním o další den (lag 2).

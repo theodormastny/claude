@@ -76,7 +76,7 @@ ol li,ul li{margin:6px 0;max-width:75ch}
   <div class="chart" id="dd" style="margin-top:6px"></div>
 </header>
 <nav class="nb"><div class="wrap scroll" style="display:flex;gap:18px">
-  <a href="#fondy">Co dělají fondy</a><a href="#strategie">Strategie</a><a href="#chybovost">Chybovost a overfitting</a><a href="#robustnost">Robustnost</a><a href="#portfolia">Portfolia</a><a href="#bot">Bot</a><a href="#vse">Všechny výsledky</a><a href="#zaver">Závěr</a>
+  <a href="#fondy">Co dělají fondy</a><a href="#strategie">Strategie</a><a href="#chybovost">Chybovost a overfitting</a><a href="#robustnost">Robustnost</a><a href="#portfolia">Portfolia</a><a href="#bot">Bot</a><a href="#likvidace">Likvidace na kryptu</a><a href="#vse">Všechny výsledky</a><a href="#zaver">Závěr</a>
 </div></nav>
 
 <section id="fondy"><div class="wrap">
@@ -151,6 +151,31 @@ ol li,ul li{margin:6px 0;max-width:75ch}
   <h3>Bot vs. benchmark a jednotlivé složky (od 9/2015)</h3>
   <div class="scroll"><table id="btbl"></table></div>
   <p class="note" id="bootnote"></p>
+</div></section>
+
+<section id="likvidace"><div class="wrap">
+  <h2>Nákup po likvidační kaskádě na kryptu vydělával i na datech, která strategie neviděla</h2>
+  <p>Hypotéza „nucené protistrany“: když cena altcoinu nebo BTC spadne o víc než 4,5násobek běžné 4hodinové volatility, prodávají hlavně likvidované pákové pozice bez ohledu na cenu. Kdo jim dodá likviditu, dostane zaplaceno odrazem. Data: hodinové svíčky Binance USDT-M futures 2020–2026, 28 mincí <b>včetně zkrachovalých a delistovaných</b> (LUNA, FTT, ANC, SRM…). Vstup na close hodinové svíčky se signálem, výstup po 12 nebo 24 hodinách, náklady 0,2–0,3 % za obchod.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="big acc">+1,9 %</div><small>průměrný čistý zisk na obchod (24 h), 2024–2026 out-of-sample +1,8 %</small></div>
+    <div class="kpi"><div class="big">60 %</div><small>úspěšnost obchodů, medián obchodu +1,6 %</small></div>
+    <div class="kpi"><div class="big">+14,5 %</div><small>ročně při 5 % kapitálu na minci, max. 100 % v trhu; Sharpe 0,83, propad −28 %</small></div>
+    <div class="kpi"><div class="big acc">−98 %</div><small>nejhorší jednotlivý obchod (LUNA, květen 2022)</small></div>
+  </div>
+  <h3>Výsledky podle síly výprodeje (pád za 4 h, bez filtru objemu, výstup po 24 h)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Práh (násobek volatility)</th><th>Obchodů IS</th><th>Čistě/obchod IS</th><th>Úspěšnost IS</th><th>Obchodů OOS</th><th>Čistě/obchod OOS</th><th>Úspěšnost OOS</th></tr></thead>
+    <tbody id="liqtbl"></tbody></table></div>
+  <h3>Co jsem zkontroloval a co z toho plyne</h3>
+  <ul>
+    <li><b>Mírné poklesy jsou past.</b> Konfigurace nejlepší v in-sample (pokles o 2,5σ, výstup za 4 h, t-stat přes 5) v letech 2024–2026 prodělávala. Funguje jen extrém, tedy skutečná kaskáda. Čím silnější výprodej, tím větší odraz, a to v obou obdobích.</li>
+    <li><b>Zisk táhnou krachové dny.</b> Bez 10 nejlepších dní z 260 zbývá +0,35 % na obchod, bez 20 už je výsledek záporný. Strategie žije z velkých panik (5. 3. 2024, 20. 12. 2024, květen 2021) a jedna z nich ji může i zabít: 10. 10. 2025 (největší likvidace v historii) přinesla součtem −300 %.</li>
+    <li><b>Náklady:</b> přežije průměrné náklady až zhruba 1,5 % za obchod. V kaskádě se ale spread roztahuje, takže hodinová data jsou optimistická.</li>
+    <li><b>Velikost pozice rozhoduje víc než signál.</b> S 10 % na minci vychází 10,7 % ročně a propad −45 %, s 5 % na minci 14,5 % ročně a propad −28 %. Přesázení ničí složený výnos (Kelly).</li>
+    <li><b>Survivorship bias:</b> se zkrachovalými mincemi klesl průměr z +2,3 % na +2,1 % na obchod. Edge zůstal, ale nutně potřebuje limit na minci a ideálně jen likvidní coiny.</li>
+    <li><b>Další riziko:</b> riziko burzy (FTX), funding a to, že jsem zkoušel 48 konfigurací. Jde o slibného kandidáta na paper trading, ne o hotový automat na peníze.</li>
+  </ul>
+  <p class="note">Skripty <code>src/crypto_liquidation.py</code> (mřížka 48 konfigurací) a <code>src/crypto_liq_check.py</code> (kontroly a simulace). Data: data.binance.vision.</p>
 </div></section>
 
 <section id="vse"><div class="wrap">
@@ -296,6 +321,8 @@ $('corr').innerHTML='<thead><tr><th></th>'+D.corr.names.map((n,i)=>`<th title="$
 table($('btbl'),[['Name','Portfolio / složka'],['CAGR','Výnos p.a.',pctS,1],['Vol','Volatilita',v=>pct(v)],['Sharpe','Sharpe',num,1],['Sharpe_CI_lo','95% CI Sharpe',(v,r)=>num(v)+' až '+num(r.Sharpe_CI_hi)],['MaxDD','Max. propad',pctS,1],['MonthWin%','Ziskové měsíce',v=>pct(v,0)],['PSR','PSR',v=>pct(v,0)]],D.bot);
 if(bot.boot_p_le0!=null)$('bootnote').textContent=`Block bootstrap (1000 opakování, bloky ~20 dní): pravděpodobnost, že skutečný Sharpe bota je ≤ 0, je ${pct(bot.boot_p_le0,1)}. Výsledek je tedy spíš reálný než náhodný, ale interval spolehlivosti Sharpe (${num(bot.Sharpe_CI_lo)} až ${num(bot.Sharpe_CI_hi)}) je široký – 11 let dat na přesné odhady nestačí.`;
 
+// ---------- likvidace
+if(D.liq)$('liqtbl').innerHTML=D.liq.map(r=>`<tr><td>${num(r.Z,1)}σ</td><td>${r.n_IS}</td><td class="${r.net_IS<0?'neg':''}">${pctS(r.net_IS,2)}</td><td>${pct(r.win_IS,0)}</td><td>${r.n_OOS}</td><td class="${r.net_OOS<0?'neg':''}">${pctS(r.net_OOS,2)}</td><td>${pct(r.win_OOS,0)}</td></tr>`).join('');
 // ---------- explorer
 strs.forEach(s=>$('fstr').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
 const cols=[['Ticker','Ticker'],['Strategy','Strategie'],['CAGR','Výnos p.a.',pctS,1],['Sharpe','Sharpe',num,1],['Sharpe_CI_lo','95% CI',(v,r)=>num(v)+'…'+num(r.Sharpe_CI_hi)],['Sharpe_IS','IS',num,1],['Sharpe_OOS','OOS',num,1],['Sharpe_lag2','Lag 2',num,1],['MaxDD','Propad',pctS,1],['WinRate','Úspěšnost',v=>pct(v,0)],['ErrorRate','Chybovost',v=>pct(v,0)],['ProfitFactor','Profit f.',num],['Trades','Obchodů'],['PSR','PSR',v=>pct(v,0)],['DSR','DSR',v=>pct(v,0)],['Years','Let',v=>num(v,1)]];

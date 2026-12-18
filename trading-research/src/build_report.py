@@ -84,6 +84,11 @@ def main():
                    "v": [[clean(float(x)) for x in row] for row in g.values]} for k, g in d["grids"].items()],
         "wf": records(d["wf"], list(d["wf"].columns)),
     }
+    liq_path = os.path.join(R, "crypto_liquidation_grid.csv")
+    if os.path.exists(liq_path):
+        g = pd.read_csv(liq_path)
+        g = g[(g.L == 4) & (g.V == 1.0) & (g.H == 24)]
+        payload["liq"] = records(g, ["Z", "n_IS", "net_IS", "win_IS", "n_OOS", "net_OOS", "win_OOS"])
     tpl = open(os.path.join(os.path.dirname(__file__), "report_template.html"), encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False, allow_nan=False)
                        .replace("</", "<\\/"))
